@@ -1,6 +1,11 @@
 name: Bazm-e-Sukhan Poetry Posts
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "make_posts.py"
+      - ".github/workflows/poetry-posts.yml"
   schedule:
     - cron: "0 4,16 * * *" # 09:00 and 21:00 Pakistan time
   workflow_dispatch:
@@ -39,4 +44,5 @@ jobs:
           git config user.email "41898282+users.noreply.github.com"
           git add output/ poem_rotation.json
           git diff --cached --quiet || git commit -m "Generate today's Urdu poetry posts"
+          git pull --rebase origin main
           git push
