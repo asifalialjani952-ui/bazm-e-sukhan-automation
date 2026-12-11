@@ -54,7 +54,7 @@ img = Image.open(BytesIO(urlopen(req, timeout=30).read())).convert("RGB").resize
 # Dark translucent panel keeps the photograph visible while making Urdu readable.
 panel = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 pd = ImageDraw.Draw(panel)
-pd.rounded_rectangle((105, 300, 975, 790), radius=42, fill=(12, 15, 27, 165), outline=(230, 190, 120, 225), width=3)
+pd.rounded_rectangle((105, 285, 975, 830), radius=42, fill=(12, 15, 27, 165), outline=(230, 190, 120, 225), width=3)
 img = Image.alpha_composite(img.convert("RGBA"), panel).convert("RGB")
 draw = ImageDraw.Draw(img)
 gold, white = (245, 211, 145), (255, 250, 240)
@@ -76,9 +76,9 @@ centered("بزمِ سخن", 112, title_font, gold)
 draw.line((300,205,780,205), fill=gold, width=2)
 for i, line in enumerate(poem.split("\n")):
     centered(line, 385 + i*125, poem_font, white)
-draw.line((390,715,690,715), fill=gold, width=2)
-centered(thought, 770, footer_font, gold)
-centered("روزانہ اردو شاعری", 910, footer_font, white)
+draw.line((390,690,690,690), fill=gold, width=2)
+centered(thought, 750, footer_font, gold)
+centered("روزانہ اردو شاعری", 925, footer_font, white)
 
 filename = f"{date_key}-{slot}.png"
 img.save(out / filename)
