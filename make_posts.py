@@ -58,7 +58,9 @@ BACKGROUND_URLS = [
     "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=1080&h=1080&fit=crop",
     "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1080&h=1080&fit=crop",
 ]
-bg_url = BACKGROUND_URLS[index % len(BACKGROUND_URLS)]
+# Rotate backgrounds independently from the poem so the full photo collection is used.
+bg_index = int(hashlib.sha256(f"background-{date_key}-{slot}".encode()).hexdigest(), 16) % len(BACKGROUND_URLS)
+bg_url = BACKGROUND_URLS[bg_index]
 req = Request(bg_url, headers={"User-Agent": "Mozilla/5.0"})
 img = Image.open(BytesIO(urlopen(req, timeout=30).read())).convert("RGB").resize((W, H))
 # Cinematic treatment inspired by the reference: muted color, deeper shadows,
