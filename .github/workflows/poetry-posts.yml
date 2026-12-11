@@ -1,0 +1,33 @@
+name: Bazm-e-Sukhan Poetry Posts
+
+on:
+  schedule:
+    - cron: "0 4,16 * * *" # 09:00 and 21:00 Pakistan time
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  create-posts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install Pillow arabic-reshaper python-bidi
+      - name: Generate Urdu poetry graphics
+        run: python make_posts.py
+      - name: Save generated posts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+users.noreply.github.com"
+          git add output/
+          git diff --cached --quiet || git commit -m "Generate today's Urdu poetry posts"
+          git push
