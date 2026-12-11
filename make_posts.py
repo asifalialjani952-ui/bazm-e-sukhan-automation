@@ -64,13 +64,13 @@ poem_font = ImageFont.truetype(str(font_path), 64)
 footer_font = ImageFont.truetype(str(font_path), 34)
 
 def centered(text, y, font, fill):
-    # Use Pillow's middle anchor so Nastaleeq glyph ascenders/descenders
-    # cannot push the Urdu line outside the visible text panel.
-    shaped = get_display(arabic_reshaper.reshape(text))
-    bbox = draw.textbbox((0, 0), shaped, font=font, anchor="mm")
+    # Let Pillow/RAQM shape the original Urdu Unicode using Jameel Noori Nastaleeq.
+    # Do not pre-convert to Arabic presentation forms: Jameel's Urdu glyph mapping
+    # expects the original characters and RAQM handles joining and RTL direction.
+    bbox = draw.textbbox((0, 0), text, font=font, anchor="mm", direction="rtl", language="ur")
     if bbox[2] <= bbox[0] or bbox[3] <= bbox[1]:
-        raise RuntimeError(f"Invalid text bounds for Urdu line: {text}")
-    draw.text((W // 2, y), shaped, font=font, fill=fill, anchor="mm")
+        raise RuntimeError(f"Jameel font produced no visible glyphs for: {text}")
+    draw.text((W // 2, y), text, font=font, fill=fill, anchor="mm", direction="rtl", language="ur")
 
 centered("بزمِ سخن", 112, title_font, gold)
 draw.line((300,205,780,205), fill=gold, width=2)
