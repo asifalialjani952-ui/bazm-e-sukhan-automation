@@ -4,6 +4,7 @@ from urllib.request import urlopen, Request
 from io import BytesIO
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 import hashlib
+import json
 import arabic_reshaper
 from bidi.algorithm import get_display
 
@@ -43,7 +44,19 @@ POEMS = [
     ("ہزار رنگ سہی، دل کو سادگی بھاتی ہے\nکھلی ہوا میں ہی سانسوں کو تازگی آتی ہے", "سادگی میں بھی ایک الگ حسن ہے۔"),
     ("کسی کی راہ میں چھوٹا سا پھول رکھ دینا\nبڑے عمل سے کبھی بڑھ کے کام آتا ہے", "چھوٹی مہربانیاں بھی یاد رہتی ہیں۔"),
 ]
-index = int(hashlib.sha256(f"{date_key}-{slot}".encode()).hexdigest(), 16) % len(POEMS)
+# Persist a rotation so every couplet is used once before the collection repeats.
+rotation_path = Path("poem_rotation.json")
+try:
+    rotation_state = json.loads(rotation_path.read_text(encoding="utf-8"))
+    used_indices = set(rotation_state.get("used_indices", []))
+except (FileNotFoundError, json.JSONDecodeError, AttributeError):
+    used_indices = set()
+available_indices = [i for i in range(len(POEMS)) if i not in used_indices]
+if not available_indices:
+    used_indices = set()
+    available_indices = list(range(len(POEMS)))
+rotation_seed = int(hashlib.sha256(f"{date_key}-{slot}".encode()).hexdigest(), 16)
+index = available_indices[rotation_seed % len(available_indices)]
 poem, thought = POEMS[index]
 
 out = Path("output")
@@ -142,6 +155,11 @@ caption = (
 (out / f"{date_key}-{slot}.txt").write_text(caption, encoding="utf-8")
 (out / "LATEST.txt").write_text(
     f"Generated: {date_key} {slot} (Pakistan time)\nImage: {filename}\n\n{caption}\n",
+    encoding="utf-8"
+)
+used_indices.add(index)
+rotation_path.write_text(
+    json.dumps({"used_indices": sorted(used_indices)}, ensure_ascii=False, indent=2) + "\\n",
     encoding="utf-8"
 )
 print(f"Created output/{filename} and caption.")
