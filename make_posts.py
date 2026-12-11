@@ -36,11 +36,9 @@ poem, thought = POEMS[index]
 
 out = Path("output")
 out.mkdir(exist_ok=True)
-font_path = Path("/tmp/NotoNastaliqUrdu.ttf")
-font_url = "https://raw.githubusercontent.com/google/fonts/main/ofl/notonastaliqurdu/NotoNastaliqUrdu%5Bwght%5D.ttf"
+font_path = Path("fonts/Jameel Noori Nastaleeq.ttf")
 if not font_path.exists():
-    req = Request(font_url, headers={"User-Agent": "Mozilla/5.0"})
-    font_path.write_bytes(urlopen(req, timeout=30).read())
+    raise FileNotFoundError("Jameel Noori Nastaleeq font was not downloaded by the workflow.")
 
 W = H = 1080
 # Use a real scenic photograph as the background, selected to evoke the poem.
