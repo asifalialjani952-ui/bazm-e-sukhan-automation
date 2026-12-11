@@ -5,13 +5,15 @@ from io import BytesIO
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 import hashlib
 import json
+import os
 import arabic_reshaper
 from bidi.algorithm import get_display
 
 PKT = timezone(timedelta(hours=5))
 now = datetime.now(PKT)
 slot = "morning" if now.hour < 15 else "evening"
-date_key = now.strftime("%Y-%m-%d")
+date_key = os.environ.get("POST_DATE", now.strftime("%Y-%m-%d"))
+slot = os.environ.get("POST_SLOT", slot)
 
 # Original couplets for Bazm-e-Sukhan; not attributed to classical poets.
 POEMS = [
