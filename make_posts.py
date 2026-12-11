@@ -43,10 +43,20 @@ if not font_path.exists():
 W = H = 1080
 # Use a real scenic photograph as the background, selected to evoke the poem.
 BACKGROUND_URLS = [
+    # A curated mix of dusk, rain, sea, mountains, forest and quiet streets.
+    # These are visual inspirations; each post uses one atmospheric photograph.
     "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1080&h=1080&fit=crop",
     "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1080&h=1080&fit=crop",
     "https://images.unsplash.com/photo-1500534623283-312aade485b7?w=1080&h=1080&fit=crop",
     "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1080&h=1080&fit=crop",
+    "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1080&h=1080&fit=crop",
+    "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1080&h=1080&fit=crop",
+    "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=1080&h=1080&fit=crop",
+    "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=1080&h=1080&fit=crop",
+    "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1080&h=1080&fit=crop",
+    "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1080&h=1080&fit=crop",
+    "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=1080&h=1080&fit=crop",
+    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1080&h=1080&fit=crop",
 ]
 bg_url = BACKGROUND_URLS[index % len(BACKGROUND_URLS)]
 req = Request(bg_url, headers={"User-Agent": "Mozilla/5.0"})
