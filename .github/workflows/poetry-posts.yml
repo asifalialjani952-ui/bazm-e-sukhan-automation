@@ -1,6 +1,8 @@
 name: Bazm-e-Sukhan Poetry Posts
 
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "0 4,16 * * *" # 09:00 and 21:00 Pakistan time
   workflow_dispatch:
