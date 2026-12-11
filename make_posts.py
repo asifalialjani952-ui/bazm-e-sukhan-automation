@@ -53,8 +53,8 @@ footer_font = ImageFont.truetype(str(font_path), 34)
 
 def centered(text, y, font, fill):
     shaped = get_display(arabic_reshaper.reshape(text))
-    box = draw.textbbox((0,0), shaped, font=font, direction="rtl")
-    draw.text(((W-(box[2]-box[0]))/2, y), shaped, font=font, fill=fill, direction="rtl")
+    box = draw.textbbox((0,0), shaped, font=font)
+    draw.text(((W-(box[2]-box[0]))/2, y), shaped, font=font, fill=fill)
 
 centered("بزمِ سخن", 112, title_font, gold)
 draw.line((300,205,780,205), fill=gold, width=2)
