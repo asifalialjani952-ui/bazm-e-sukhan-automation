@@ -58,8 +58,25 @@ BACKGROUND_URLS = [
     "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=1080&h=1080&fit=crop",
     "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1080&h=1080&fit=crop",
 ]
-# Rotate backgrounds independently from the poem so the full photo collection is used.
-bg_index = int(hashlib.sha256(f"background-{date_key}-{slot}".encode()).hexdigest(), 16) % len(BACKGROUND_URLS)
+# Match clear poem themes to suitable scenes; use the full collection for other poems.
+# Indices refer to the POEMS list above.
+THEME_BACKGROUNDS = {
+    0: [11, 3, 5],       # river / flowing water
+    2: [3, 11, 0],       # rain / wet weather mood
+    4: [9, 1],           # moon / night
+    5: [8, 7, 6],        # autumn / trees / renewal
+    6: [8, 2],           # flowers / color
+    8: [6, 7, 0],        # birds / home / open landscape
+    10: [4, 5],          # mountains / paths
+    12: [3, 11, 5],      # sea / water
+    13: [1, 9],          # evening / twilight
+    14: [6, 7, 8],       # trees / shade
+}
+theme_choices = THEME_BACKGROUNDS.get(index)
+if theme_choices:
+    bg_index = theme_choices[int(hashlib.sha256(f"theme-{date_key}-{slot}".encode()).hexdigest(), 16) % len(theme_choices)]
+else:
+    bg_index = int(hashlib.sha256(f"background-{date_key}-{slot}".encode()).hexdigest(), 16) % len(BACKGROUND_URLS)
 bg_url = BACKGROUND_URLS[bg_index]
 req = Request(bg_url, headers={"User-Agent": "Mozilla/5.0"})
 img = Image.open(BytesIO(urlopen(req, timeout=30).read())).convert("RGB").resize((W, H))
