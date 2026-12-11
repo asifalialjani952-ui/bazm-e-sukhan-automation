@@ -110,7 +110,11 @@ centered("روزانہ اردو شاعری", 925, footer_font, white)
 
 filename = f"{date_key}-{slot}.png"
 img.save(out / filename)
-caption = f"{poem.replace(chr(10), ' ')}\n\n{thought}\n\n#بزم_سخن #اردو_شاعری #اردو_ادب #شاعری #احساسات"
+caption = (
+    f"{poem.replace(chr(10), ' ')}\n\n{thought}\n\n"
+    "آپ کو اس شعر کا کون سا مصرع زیادہ پسند آیا؟ اپنی رائے کمنٹ میں لکھیے۔\n\n"
+    "#بزم_سخن #اردو_شاعری #اردو_ادب #شاعری #احساسات"
+)
 (out / f"{date_key}-{slot}.txt").write_text(caption, encoding="utf-8")
 (out / "LATEST.txt").write_text(
     f"Generated: {date_key} {slot} (Pakistan time)\nImage: {filename}\n\n{caption}\n",
