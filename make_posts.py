@@ -51,13 +51,13 @@ BACKGROUND_URLS = [
 bg_url = BACKGROUND_URLS[index % len(BACKGROUND_URLS)]
 req = Request(bg_url, headers={"User-Agent": "Mozilla/5.0"})
 img = Image.open(BytesIO(urlopen(req, timeout=30).read())).convert("RGB").resize((W, H))
-# Reduce the photo brightness for a calmer, premium editorial look.
-img = ImageEnhance.Brightness(img).enhance(0.68)
-# Dark translucent panel keeps the photograph visible while making Urdu readable.
-panel = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-pd = ImageDraw.Draw(panel)
-pd.rounded_rectangle((105, 285, 975, 830), radius=42, fill=(8, 12, 24, 190))
-img = Image.alpha_composite(img.convert("RGBA"), panel).convert("RGB")
+# Cinematic treatment inspired by the reference: muted color, deeper shadows,
+# and a soft full-frame dark veil. Keep the photograph unobstructed (no box or borders).
+img = ImageEnhance.Color(img).enhance(0.62)
+img = ImageEnhance.Contrast(img).enhance(1.10)
+img = ImageEnhance.Brightness(img).enhance(0.54)
+veil = Image.new("RGBA", (W, H), (5, 7, 13, 72))
+img = Image.alpha_composite(img.convert("RGBA"), veil).convert("RGB")
 draw = ImageDraw.Draw(img)
 gold, white = (245, 211, 145), (255, 250, 240)
 title_font = ImageFont.truetype(str(font_path), 46)
@@ -71,7 +71,7 @@ def centered(text, y, font, fill):
     bbox = draw.textbbox((0, 0), text, font=font, anchor="mm", direction="rtl", language="ur")
     if bbox[2] <= bbox[0] or bbox[3] <= bbox[1]:
         raise RuntimeError(f"Jameel font produced no visible glyphs for: {text}")
-    draw.text((W // 2, y), text, font=font, fill=fill, anchor="mm", direction="rtl", language="ur")
+    draw.text((W // 2, y), text, font=font, fill=fill, anchor="mm", direction="rtl", language="ur", stroke_width=2, stroke_fill=(0, 0, 0, 190))
 
 centered("بزمِ سخن", 112, title_font, gold)
 for i, line in enumerate(poem.split("\n")):
