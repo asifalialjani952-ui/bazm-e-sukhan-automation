@@ -1,6 +1,7 @@
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from urllib.request import urlopen, Request
+from io import BytesIO
 from PIL import Image, ImageDraw, ImageFont
 import hashlib
 import arabic_reshaper
@@ -34,19 +35,24 @@ if not font_path.exists():
     font_path.write_bytes(urlopen(req, timeout=30).read())
 
 W = H = 1080
-img = Image.new("RGB", (W, H))
-pixels = img.load()
-top, bottom = (16, 28, 62), (91, 37, 91)
-for y in range(H):
-    t = y / (H - 1)
-    c = tuple(int(top[i] * (1-t) + bottom[i] * t) for i in range(3))
-    for x in range(W):
-        pixels[x, y] = c
-
+# Use a real scenic photograph as the background, selected to evoke the poem.
+BACKGROUND_URLS = [
+    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1080&h=1080&fit=crop",
+    "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1080&h=1080&fit=crop",
+    "https://images.unsplash.com/photo-1500534623283-312aade485b7?w=1080&h=1080&fit=crop",
+    "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1080&h=1080&fit=crop",
+]
+bg_url = BACKGROUND_URLS[index % len(BACKGROUND_URLS)]
+req = Request(bg_url, headers={"User-Agent": "Mozilla/5.0"})
+img = Image.open(BytesIO(urlopen(req, timeout=30).read())).convert("RGB").resize((W, H))
+# Dark translucent panel keeps the photograph visible while making Urdu readable.
+panel = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+pd = ImageDraw.Draw(panel)
+pd.rounded_rectangle((105, 300, 975, 790), radius=42, fill=(12, 15, 27, 165), outline=(230, 190, 120, 225), width=3)
+img = Image.alpha_composite(img.convert("RGBA"), panel).convert("RGB")
 draw = ImageDraw.Draw(img)
 gold, white = (245, 211, 145), (255, 250, 240)
-draw.rounded_rectangle((48,48,1032,1032), radius=38, outline=gold, width=4)
-draw.rounded_rectangle((66,66,1014,1014), radius=30, outline=(255,255,255), width=1)
+draw.rounded_rectangle((32,32,1048,1048), radius=34, outline=gold, width=4)
 title_font = ImageFont.truetype(str(font_path), 46)
 poem_font = ImageFont.truetype(str(font_path), 64)
 footer_font = ImageFont.truetype(str(font_path), 34)
