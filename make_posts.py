@@ -159,7 +159,7 @@ caption = (
 )
 used_indices.add(index)
 rotation_path.write_text(
-    json.dumps({"used_indices": sorted(used_indices)}, ensure_ascii=False, indent=2) + "\\n",
+    json.dumps({"used_indices": sorted(used_indices)}, ensure_ascii=False, indent=2) + "\n",
     encoding="utf-8"
 )
 print(f"Created output/{filename} and caption.")
