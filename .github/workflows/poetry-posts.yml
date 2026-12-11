@@ -6,8 +6,6 @@ on:
     paths:
       - "make_posts.py"
       - ".github/workflows/poetry-posts.yml"
-  schedule:
-    - cron: "0 4,16 * * *" # 09:00 and 21:00 Pakistan time
   workflow_dispatch:
 
 permissions:
@@ -36,13 +34,30 @@ jobs:
           mkdir -p fonts
           curl -L --fail --retry 3 "https://raw.githubusercontent.com/abid-mujtaba/ttf-jameel-noori-nastaleeq/master/Jameel%20Noori%20Nastaleeq.ttf" -o "fonts/Jameel Noori Nastaleeq.ttf"
           test -s "fonts/Jameel Noori Nastaleeq.ttf"
-      - name: Generate Urdu poetry graphics
-        run: python make_posts.py
+      - name: Generate 20 posts across the next 30 days
+        run: |
+          python - <<'PY'
+          from datetime import datetime, timedelta, timezone
+          import os
+          import subprocess
+          import sys
+
+          pkt = timezone(timedelta(hours=5))
+          first_day = datetime.now(pkt).date() + timedelta(days=1)
+          for i in range(20):
+              day_offset = round(i * 29 / 19)
+              post_date = (first_day + timedelta(days=day_offset)).isoformat()
+              env = os.environ.copy()
+              env["POST_DATE"] = post_date
+              env["POST_SLOT"] = "morning"
+              print(f"Generating scheduled post {i + 1}/20 for {post_date}", flush=True)
+              subprocess.run([sys.executable, "make_posts.py"], env=env, check=True)
+          PY
       - name: Save generated posts
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+users.noreply.github.com"
           git add output/ poem_rotation.json
-          git diff --cached --quiet || git commit -m "Generate today's Urdu poetry posts"
+          git diff --cached --quiet || git commit -m "Generate 20 monthly Urdu poetry posts"
           git pull --rebase origin main
           git push
