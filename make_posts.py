@@ -128,6 +128,7 @@ draw = ImageDraw.Draw(img)
 gold, white = (245, 211, 145), (255, 250, 240)
 title_font = ImageFont.truetype(str(font_path), 46)
 poem_font = ImageFont.truetype(str(font_path), 74)
+thought_font = ImageFont.truetype(str(font_path), 42)
 footer_font = ImageFont.truetype(str(font_path), 34)
 
 def centered(text, y, font, fill):
@@ -142,7 +143,7 @@ def centered(text, y, font, fill):
 centered("بزمِ سخن", 112, title_font, gold)
 for i, line in enumerate(poem.split("\n")):
     centered(line, 385 + i*135, poem_font, white)
-centered(thought, 750, footer_font, gold)
+centered(thought, 750, thought_font, gold)
 centered("روزانہ اردو شاعری", 925, footer_font, white)
 
 filename = f"{date_key}-{slot}.png"
