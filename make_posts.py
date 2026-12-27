@@ -121,16 +121,16 @@ req = Request(bg_url, headers={"User-Agent": "Mozilla/5.0"})
 img = Image.open(BytesIO(urlopen(req, timeout=30).read())).convert("RGB").resize((W, H))
 # Cinematic treatment inspired by the reference: muted color, deeper shadows,
 # and a soft full-frame dark veil. Keep the photograph unobstructed (no box or borders).
-img = ImageEnhance.Color(img).enhance(0.62)
-img = ImageEnhance.Contrast(img).enhance(1.10)
-img = ImageEnhance.Brightness(img).enhance(0.54)
-veil = Image.new("RGBA", (W, H), (5, 7, 13, 72))
+# Preserve the photograph's natural detail and color; use a restrained cinematic veil
+# rather than crushing the image into a very dark, artificial-looking background.
+img = ImageEnhance.Color(img).enhance(0.78)
+img = ImageEnhance.Contrast(img).enhance(1.08)
+img = ImageEnhance.Brightness(img).enhance(0.70)
+veil = Image.new("RGBA", (W, H), (5, 7, 13, 48))
 img = Image.alpha_composite(img.convert("RGBA"), veil).convert("RGB")
 draw = ImageDraw.Draw(img)
 gold, white = (245, 211, 145), (255, 250, 240)
-title_font = ImageFont.truetype(str(font_path), 46)
-poem_font = ImageFont.truetype(str(font_path), 74)
-thought_font = ImageFont.truetype(str(font_path), 42)
+title_font = ImageFont.truetype(str(font_path), 48)
 footer_font = ImageFont.truetype(str(font_path), 34)
 
 def centered(text, y, font, fill):
@@ -142,17 +142,34 @@ def centered(text, y, font, fill):
         raise RuntimeError(f"Jameel font produced no visible glyphs for: {text}")
     draw.text((W // 2, y), text, font=font, fill=fill, anchor="mm", direction="rtl", language="ur", stroke_width=2, stroke_fill=(0, 0, 0, 190))
 
-centered("بزمِ سخن", 112, title_font, gold)
-for i, line in enumerate(poem.split("\n")):
-    centered(line, 385 + i*135, poem_font, white)
-centered(thought, 750, thought_font, gold)
-centered("روزانہ اردو شاعری", 925, footer_font, white)
+def centered_poem_line(text, y):
+    # Fit long Urdu lines inside the safe area without making short lines tiny.
+    size = 78
+    font = ImageFont.truetype(str(font_path), size)
+    bbox = draw.textbbox((0, 0), text, font=font, anchor="mm", direction="rtl", language="ur")
+    while bbox[2] - bbox[0] > 930 and size > 54:
+        size -= 2
+        font = ImageFont.truetype(str(font_path), size)
+        bbox = draw.textbbox((0, 0), text, font=font, anchor="mm", direction="rtl", language="ur")
+    centered(text, y, font, white)
+
+centered("بزمِ سخن", 135, title_font, gold)
+poem_lines = poem.split("\n")
+centered_poem_line(poem_lines[0], 405)
+# A small ornamental pause separates the two misray without adding a frame or border.
+draw.ellipse((W // 2 - 5, 482, W // 2 + 5, 492), fill=gold)
+centered_poem_line(poem_lines[1], 570)
+centered("روزانہ اردو شاعری", 930, footer_font, white)
 
 filename = f"{date_key}-{slot}.png"
 img.save(out / filename)
+poem_lines = poem.split("\\n")
 caption = (
-    f"{poem.replace(chr(10), ' ')}\n\n{thought}\n\n"
-    "آپ کو اس شعر کا کون سا مصرع زیادہ پسند آیا؟ اپنی رائے کمنٹ میں لکھیے۔\n\n"
+    f"「{poem_lines[0]}」\n\n"
+    f"「{poem_lines[1]}」\n\n"
+    "— بزمِ سخن —\n\n"
+    "آپ کے دل کو کون سا مصرع زیادہ چھو گیا؟\n"
+    "پہلا یا دوسرا؟ کمنٹ میں ضرور بتائیے۔\n\n"
     "#بزم_سخن #اردو_شاعری #اردو_ادب #شاعری #احساسات"
 )
 (out / f"{date_key}-{slot}.txt").write_text(caption, encoding="utf-8")
