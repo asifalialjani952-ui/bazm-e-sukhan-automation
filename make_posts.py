@@ -163,7 +163,7 @@ centered("روزانہ اردو شاعری", 930, footer_font, white)
 
 filename = f"{date_key}-{slot}.png"
 img.save(out / filename)
-poem_lines = poem.split("\\n")
+poem_lines = poem.split("\n")
 caption = (
     f"「{poem_lines[0]}」\n\n"
     f"「{poem_lines[1]}」\n\n"
