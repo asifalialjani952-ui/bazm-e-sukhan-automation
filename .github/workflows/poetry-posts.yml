@@ -34,18 +34,26 @@ jobs:
           mkdir -p fonts
           curl -L --fail --retry 3 "https://raw.githubusercontent.com/abid-mujtaba/ttf-jameel-noori-nastaleeq/master/Jameel%20Noori%20Nastaleeq.ttf" -o "fonts/Jameel Noori Nastaleeq.ttf"
           test -s "fonts/Jameel Noori Nastaleeq.ttf"
-      - name: Generate 20 posts across the next 30 days
+      - name: Generate 20 posts evenly across the next calendar month
         run: |
           python - <<'PY'
           from datetime import datetime, timedelta, timezone
+          from calendar import monthrange
           import os
           import subprocess
           import sys
 
           pkt = timezone(timedelta(hours=5))
-          first_day = datetime.now(pkt).date() + timedelta(days=1)
+          today = datetime.now(pkt).date()
+          if today.month == 12:
+              year, month = today.year + 1, 1
+          else:
+              year, month = today.year, today.month + 1
+          first_day = today.replace(year=year, month=month, day=1)
+          last_day = monthrange(year, month)[1]
+          span = last_day - 1
           for i in range(20):
-              day_offset = round(i * 29 / 19)
+              day_offset = round(i * span / 19)
               post_date = (first_day + timedelta(days=day_offset)).isoformat()
               env = os.environ.copy()
               env["POST_DATE"] = post_date
@@ -58,7 +66,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+users.noreply.github.com"
           git add output/ poem_rotation.json
-          git diff --cached --quiet || git commit -m "Generate 20 monthly Urdu poetry posts"
+          git diff --cached --quiet || git commit -m "Generate next-month 20 Urdu poetry posts"
           git pull --rebase origin main || {
             git checkout --theirs output/LATEST.txt poem_rotation.json
             git add output/LATEST.txt poem_rotation.json
